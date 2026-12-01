@@ -50,4 +50,44 @@ running a Minecraft server step by step.
 - [ ] Monitoring (Grafana)
 
 ## Lessons learned
-(Add a few lines after each step: what worked, what broke, how I fixed it.)
+
+### Issue 1: Git push rejected (GH007, private email)
+
+**Symptom**
+
+`git push` failed with:
+
+    remote: error: GH007: Your push would publish a private email address.
+    ! [remote rejected] main -> main (push declined due to email privacy restrictions)
+
+**Cause**
+
+My GitHub account has "Keep my email addresses private" enabled. Git was
+configured with my real email, so the commit author was my real address and
+GitHub refused to publish it.
+
+**Fix**
+
+1. Found my noreply address in GitHub > Settings > Emails
+   (format: `ID+USERNAME@users.noreply.github.com`).
+2. Configured Git to use it:
+
+       git config --global user.email "ID+USERNAME@users.noreply.github.com"
+       git config --global user.name "USERNAME"
+
+3. Rewrote the author of the rejected commit (changing the config only
+   affects future commits):
+
+       git commit --amend --reset-author --no-edit
+
+4. Pushed again:
+
+       git push
+
+**What I learned**
+
+- Every Git commit stores an author name and email, and they are public in a
+  public repo.
+- `git config --global` only changes future commits, so existing ones must be
+  rewritten with `--amend`.
+- Privacy protections like this one are worth keeping enabled.
