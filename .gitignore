@@ -1,3 +1,4 @@
+serverconfig.xml
 *.env
 *.key
 *.pem

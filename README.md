@@ -1,50 +1,74 @@
-# devops-7days-lab
-Learning DevOps by building a Minecraft server
-# DevOps Lab: Minecraft Server
+# DevOps Lab: 7 Days to Die Server
 
 ## Goal
-Learn the fundamentals of DevOps while having fun, by building and
-running a Minecraft server step by step.
+Learn the fundamentals of DevOps while having fun, by building and running
+a 7 Days to Die dedicated server step by step (4 friends, local network).
 
 ## Environment
 
 | Item | Value |
 |---|---|
-| Host machine | Dell G15, Ryzen 5 5600U, 32 GB DDR4 |
+| Host machine | Dell G15, Ryzen 5, 32 GB DDR4 |
 | Hypervisor | VirtualBox |
-| Guest OS | Ubuntu Server 24.04 LTS (upgrade to 26.04 planned later) |
-| vCPU | 4 |
-| RAM | 8 GB |
-| Disk | 40 GB |
-| Network | Bridged mode (local network) |
-| Hostname | minecraft-lnx-101 |
-| User | wel |
-| IP address | 192.168.1.115 (DHCP) |
+| Guest OS | Ubuntu Server 24.04 LTS |
+| vCPU / RAM / Disk | 4 / 8 GB / 40 GB |
+| Network | Bridged mode, DHCP reservation planned on the router |
+| Hostname | sdtd-lnx-101 |
+| Admin user | wel (sudo) |
+| Service user | 7days (no password, no sudo) |
+| IP address | 192.168.1.115 |
+| Game | 7 Days to Die dedicated server (Steam app ID 294420) |
 
-## Step 1: Create the Ubuntu server in VirtualBox
+The server is reachable on the local network only (no port forwarding yet).
 
-- Downloaded Ubuntu Server 24.04 LTS. I'm starting with this version and
-  will practice upgrading to 26.04 later.
-- Created the VM with the specs above.
-- Network adapter set to bridged mode so the VM is reachable from my LAN.
-- OpenSSH server enabled during installation, so I can work from my own
-  terminal instead of the VirtualBox window.
+## Architecture
 
-## Network
+- `wel`: administrator account, the only one allowed to use `sudo`.
+- `7days`: service account that runs the game server (least privilege).
+- SteamCMD installs and updates the game.
+- A systemd service starts the server at boot and restarts it after a crash.
+- The server console is reachable through Telnet on 127.0.0.1:8081.
+  This port is never opened in the firewall.
 
-- Current IP: `192.168.1.115`, assigned by the router's DHCP.
-- TODO: create a DHCP reservation on the router (MAC address → 192.168.1.115)
-  so the IP never changes.
+## Setup summary
+
+1. Create the VM, install Ubuntu Server with OpenSSH, snapshot.
+2. Create the service user: `sudo useradd -m 7days`
+3. Install SteamCMD, then download the server (~12 GB):
+
+       /usr/games/steamcmd +force_install_dir /home/7days/server \
+         +login anonymous +app_update 294420 +quit
+
+4. Edit `serverconfig.xml` (name, password, 4 players, not listed),
+   then validate it: `sudo -u 7days xmllint --noout /home/7days/server/serverconfig.xml`
+5. Firewall: allow SSH first, then `26900/tcp` and `26900:26903/udp`, then enable.
+6. Install the systemd service (see `systemd/7daystodie.service`):
+
+       sudo systemctl daemon-reload
+       sudo systemctl enable --now 7daystodie
+
+7. Become admin from the server console (`telnet 127.0.0.1 8081`):
+   `lp` to list players, then `admin add <player id> 0`.
+
+## Test results
+
+- Service restart: OK.
+- Full VM reboot: the service starts by itself.
+- Resources with 1 player on Navezgane: about 2.4 GB RAM, server FPS around 20.
 
 ## Progress
 
-- [x] Create the VM
-- [x] Install Ubuntu Server with SSH
-- [x] DHCP reservation on the router
-- [ ] Install Java and Paper, first launch
-- [ ] systemd service
-- [ ] Backup script + cron
-- [ ] Firewall (ufw) and fail2ban
+- [x] Create the VM and install Ubuntu Server with SSH
+- [x] Dedicated service user
+- [x] SteamCMD and 7DTD server installed
+- [x] Configuration validated with xmllint
+- [x] Firewall (ufw)
+- [x] systemd service, tested with a reboot
+- [x] Admin rights through the server console
+- [ ] DHCP reservation on the router
+- [ ] Backup script + cron + rotation
+- [ ] Fail2ban and SSH keys
+- [ ] Update script
 - [ ] Ansible
 - [ ] Docker
 - [ ] Monitoring (Grafana)
@@ -53,41 +77,61 @@ running a Minecraft server step by step.
 
 ### Issue 1: Git push rejected (GH007, private email)
 
-**Symptom**
+**Symptom:** `remote: error: GH007: Your push would publish a private email address.`
 
-`git push` failed with:
+**Cause:** "Keep my email addresses private" is enabled on GitHub, but Git used my real email.
 
-    remote: error: GH007: Your push would publish a private email address.
-    ! [remote rejected] main -> main (push declined due to email privacy restrictions)
+**Fix:** use the noreply address and rewrite the commit.
 
-**Cause**
+    git config --global user.email "ID+USERNAME@users.noreply.github.com"
+    git commit --amend --reset-author --no-edit
+    git push
 
-My GitHub account has "Keep my email addresses private" enabled. Git was
-configured with my real email, so the commit author was my real address and
-GitHub refused to publish it.
+**Learned:** every commit stores an author email, and `git config` only affects future commits.
 
-**Fix**
+### Issue 2: SteamCMD error `0x202`, "Missing configuration"
 
-1. Found my noreply address in GitHub > Settings > Emails
-   (format: `ID+USERNAME@users.noreply.github.com`).
-2. Configured Git to use it:
+**Symptom:** `Error! App '294420' state is 0x202 after update job.`, with
+`Update state (0x0) unknown, progress: 0.00 (0 / 0)`.
 
-       git config --global user.email "ID+USERNAME@users.noreply.github.com"
-       git config --global user.name "USERNAME"
+**Cause:** not enough disk space. Ubuntu Server's installer created a 19 GB
+LVM volume on a 40 GB disk, and the rest was unallocated.
 
-3. Rewrote the author of the rejected commit (changing the config only
-   affects future commits):
+**Fix:** check with `df -h` and `sudo vgs`, take a snapshot, then extend the volume:
 
-       git commit --amend --reset-author --no-edit
+    sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
 
-4. Pushed again:
+**Learned:** a cryptic error code can hide a capacity problem. Check the
+basics first (disk space, permissions), and the size of a virtual disk is not
+always the size of its filesystem.
 
-       git push
+### Issue 3: `sudo` does not work for the service user
 
-**What I learned**
+**Symptom:** `sudo: 3 incorrect password attempts` as user `7days`.
 
-- Every Git commit stores an author name and email, and they are public in a
-  public repo.
-- `git config --global` only changes future commits, so existing ones must be
-  rewritten with `--amend`.
-- Privacy protections like this one are worth keeping enabled.
+**Cause:** by design, `7days` has no password and no sudo rights, so a
+compromised game server cannot modify the system.
+
+**Fix:** administration is done as `wel`. To run one command as the service
+user: `sudo -u 7days <command>`.
+
+### Issue 4: `xmllint` cannot open the config file
+
+**Symptom:** `failed to load external entity "/home/7days/server/serverconfig.xml"`
+
+**Cause:** home directories are private by default on Ubuntu, so `wel` cannot read `/home/7days`.
+
+**Fix:** `sudo -u 7days xmllint --noout /home/7days/server/serverconfig.xml`.
+I did not use `chmod 777`, which would break the least privilege principle.
+
+## Security notes
+
+- `serverconfig.xml` contains the server password and is excluded from Git.
+- The Telnet port (8081) and the web dashboard are never exposed.
+- Before any port forwarding: strong password, firewall enabled, only the game ports redirected.
+
+## Credits
+
+Installation inspired by https://pimylifeup.com/7-days-to-die-server-linux/
+Changes: dedicated service account paths, `TimeoutStartSec`/`TimeoutStopSec`
+added to the unit file, typo fixed in the description.
