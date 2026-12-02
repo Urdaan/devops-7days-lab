@@ -1,4 +1,4 @@
-# devops-minecraft-lab
+# devops-7days-lab
 Learning DevOps by building a Minecraft server
 # DevOps Lab: Minecraft Server
 
