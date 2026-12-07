@@ -9,7 +9,7 @@ a 7 Days to Die dedicated server step by step (4 friends, local network).
 
 | Item | Value |
 | --- | --- |
-| Host machine | Dell G15, Ryzen 5, 32 GB DDR4 |
+| Host machine | Dell G15, Ryzen 5, 32 GB DDR4 (exported OVA to MSI Gaming laptop, Intel i7 8th gen, 24 GB DDR4) |
 | Hypervisor | VirtualBox |
 | Guest OS | Ubuntu Server 24.04 LTS |
 | vCPU / RAM / Disk | 4 / 8 GB / 40 GB |
@@ -63,6 +63,7 @@ sudo systemctl enable --now 7daystodie
 * Full VM reboot: the service starts by itself.
 * Resources with 1 player on Navezgane: about 2.4 GB RAM, server FPS around 20.
 * First real 2-player gameplay session: completed with no lag.
+* VM exported as OVA and transferred to an older MSI gaming laptop (Intel i7 8th gen, 24 GB DDR4).
 
 ## Progress
 
@@ -74,6 +75,7 @@ sudo systemctl enable --now 7daystodie
 * [x] systemd service, tested with a reboot
 * [x] Admin rights through the server console
 * [X] DHCP reservation on the router
+* [x] Export VM as OVA to MSI gaming laptop (i7 8th gen, 24 GB DDR4)
 * [ ] Backup script + cron + rotation
 * [ ] Fail2ban and SSH keys
 * [ ] Update script
@@ -90,6 +92,7 @@ sudo systemctl enable --now 7daystodie
 * Wrote two guides for a non-technical user: starting and stopping the server over SSH, and administration with F1 console commands.
 * Granted admin rights to a second player using `admin add`.
 * First real 2-player gameplay session, with no lag.
+* Exported the VirtualBox VM as an OVA and moved it to an older MSI gaming laptop (Intel i7 8th gen, 24 GB DDR4).
 
 **Lessons Learned**
 
