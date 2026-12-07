@@ -14,11 +14,11 @@ a 7 Days to Die dedicated server step by step (4 friends, local network).
 | Guest OS | Ubuntu Server 24.04 LTS |
 | vCPU / RAM / Disk | 4 / 8 GB / 40 GB |
 | Network | Bridged mode, DHCP reservation planned on the router |
-| Hostname | sdtd-lnx-101 |
-| Admin user | wel (sudo) |
+| Hostname | 7days-lnx-101 |
+| Admin user | wala (sudo) |
 | Service user | 7days (no password, no sudo) |
 | IP address | 192.168.1.115 |
-| Game | 7 Days to Die dedicated server (Steam app ID 294420) |
+| Game | 7 Days to Die dedicated server (Steam app ID xxxxx) |
 
 The server is reachable on the local network only (no port forwarding yet).
 
