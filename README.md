@@ -1,5 +1,8 @@
 # DevOps Lab: 7 Days to Die Server
 
+> *The machine spirit of this server is appeased through documented rites,
+> tested backups and the strict avoidance of `chmod 777`. Praise the Omnissiah.*
+
 ## Goal
 
 Learn the fundamentals of DevOps while having fun, by building and running
@@ -33,6 +36,29 @@ The server is reachable on the local network only (no port forwarding yet).
 * The server console is reachable through Telnet on `127.0.0.1:8081`.
   This port is never opened in the firewall.
 * A cron job in the `7days` crontab takes backups while the game is running.
+
+## The Machine Cult (glossary)
+
+Linux administration is a lot like the work of the Adeptus Mechanicus:
+appease the machine spirit, perform the rites in the right order, and write
+everything down. For fun, here is the lab translated from Linux to
+Warhammer 40,000, with the real term always next to the joke.
+
+| In the lab | In the Imperium |
+| --- | --- |
+| `wel` (admin, `sudo`) | The Tech-Priest |
+| `7days` (service account, no password, no sudo) | A servitor: useful, obedient, and deliberately not trusted with decisions |
+| systemd unit file | A sacred rite |
+| `sudo systemctl start 7daystodie` | The Rite of Awakening |
+| `backup.sh` + cron | The Rite of Preservation (scheduled, naturally) |
+| Restore test (`diff` says identical) | The Rite of Verification: an untested backup is only a hope |
+| `ufw` firewall | The Gellar field: keeps the warp (the internet) out |
+| Opening the server to the internet | Opening a warp portal: not before the Gellar field is tested |
+| Netdata (monitoring) | The auspex scanner |
+| Blood moon horde | A xenos swarm |
+| `git commit` | Chronicling the deed |
+| Lessons learned | The Codex |
+| `apt upgrade` + reboot | Updating the litanies and reawakening the machine spirit |
 
 ## Repository layout
 
@@ -285,3 +311,6 @@ read `/home/7days`.
 Installation inspired by https://pimylifeup.com/7-days-to-die-server-linux/
 Changes: dedicated service account paths, `TimeoutStartSec`/`TimeoutStopSec`
 added to the unit file, typo fixed in the description.
+
+Warhammer 40,000 is a trademark of Games Workshop. The references in this
+README are affectionate fan jokes, not affiliated with or endorsed by them.
